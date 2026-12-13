@@ -37,6 +37,13 @@
       overflow-x: hidden;
     }
 
+    /* Tampilan Awal Log in / Sign in */
+    .auth-screen {
+      min-height: 100vh;
+      padding-bottom: 32px;
+      background: linear-gradient(160deg, #4b2b11 0%, #6b3f1d 42%, #f8f9fa 42%, #f8f9fa 100%);
+    }
+
     /* Header Cokelat Pramuka Khas */
     .scout-header {
       background: linear-gradient(145deg, #4b2b11 0%, #6b3f1d 65%, #7c4a23 100%);
@@ -219,109 +226,190 @@
 <body>
 
 <div class="app-shell">
-  <!-- ================= HEADER ATAS ================= -->
-  <header class="scout-header text-white px-4 pt-4 pb-5 shadow-md">
-    <div class="flag-ribbon"></div>
+  <!-- ================= TAMPILAN AWAL: LOG IN / SIGN IN ================= -->
+  <section id="auth-screen" class="auth-screen px-4 pt-8">
+    <div class="text-center text-white mb-6">
+      <div class="w-16 h-16 rounded-2xl bg-amber-500 text-amber-950 flex items-center justify-center mx-auto mb-3 shadow-lg border-2 border-amber-200">
+        <i class="fa-solid fa-seedling text-3xl"></i>
+      </div>
+      <p class="text-[11px] font-bold tracking-widest uppercase text-amber-300">SALAM PRAMUKA</p>
+      <h1 class="text-xl font-extrabold tracking-tight uppercase mt-0.5">PRAMUKA ONLINE</h1>
+      <p class="text-xs text-amber-100/90 mt-0.5">Gugus Depan Pramuka • Siaga - Penegak</p>
+    </div>
 
-    <!-- Baris 1: Logo Tunas, Judul Gudep, Notif & Logout -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center shadow-inner shrink-0">
-          <i class="fa-solid fa-seedling text-amber-950 text-xl"></i>
+    <div class="bg-white rounded-3xl p-5 shadow-xl border border-gray-100">
+      <!-- Switch Tab Log in / Sign in -->
+      <div class="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-2xl mb-5">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-extrabold bg-[#5c3618] text-white shadow-sm transition">
+          Log in
+        </button>
+        <button id="tab-signin" onclick="switchAuthTab('signin')" class="py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition">
+          Sign in (Daftar)
+        </button>
+      </div>
+
+      <!-- Form Log in (Anggota Sudah Terdaftar) -->
+      <div id="form-login" class="space-y-3.5">
+        <div>
+          <label class="text-xs font-bold text-gray-700">Nomor Tanda Anggota (NTA)</label>
+          <input id="auth-login-nta" type="text" value="35.16.01.017" class="w-full mt-1 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" placeholder="Contoh: 35.16.01.017" />
         </div>
         <div>
-          <h1 class="text-[13px] font-extrabold tracking-wide leading-tight uppercase">PRAMUKA online</h1>
-          <p class="text-[11px] text-amber-100/90 leading-tight">Gugus Depan Pramuka</p>
-          <p class="text-[10.5px] font-semibold text-amber-300 leading-tight">Pasukan Pramuka Siaga - Penegak</p>
+          <label class="text-xs font-bold text-gray-700">Kata Sandi</label>
+          <input id="auth-login-pass" type="password" value="123456" class="w-full mt-1 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" placeholder="Masukkan kata sandi" />
         </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="showToast('Tidak ada notifikasi baru')" class="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25">
-          <i class="fa-regular fa-bell text-sm"></i>
-          <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-        </button>
-        <button onclick="openLoginModal()" title="Ganti Akun / Login" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25">
-          <i class="fa-solid fa-right-from-bracket text-sm"></i>
+        <button onclick="handleAuthLogin()" class="w-full py-3 bg-[#5c3618] hover:bg-[#462811] text-white font-extrabold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Log in</span>
         </button>
       </div>
-    </div>
 
-    <!-- Baris 2: Salam Pramuka & Nama User -->
-    <div class="mt-3">
-      <p class="text-[10px] font-bold tracking-widest text-amber-200/80 uppercase">SALAM PRAMUKA</p>
-      <h2 id="header-user-name" class="text-lg font-extrabold tracking-tight leading-snug">Galileo</h2>
-    </div>
-
-    <!-- Baris 3: Progress Bar SKU & SKK -->
-    <div class="mt-2.5 bg-black/25 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-2 grid grid-cols-2 gap-3">
-      <div>
-        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
-          <span class="flex items-center gap-1.5 text-amber-300"><i class="fa-solid fa-book-bookmark"></i> <span class="text-white">SKU</span></span>
-          <span id="header-sku-pct">0%</span>
+      <!-- Form Sign in (Daftar Anggota Baru) -->
+      <div id="form-signin" class="space-y-3 hidden">
+        <div>
+          <label class="text-xs font-bold text-gray-700">Nama Lengkap</label>
+          <input id="signin-nama" type="text" class="w-full mt-1 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" placeholder="Contoh: Bintang Pratama" />
         </div>
-        <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-          <div id="header-sku-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">Nomor Tanda Anggota (NTA)</label>
+          <input id="signin-nta" type="text" class="w-full mt-1 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" placeholder="Contoh: 35.16.01.099" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-gray-700">Tingkatan</label>
+            <select id="signin-tingkatan" class="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-amber-700">
+              <option value="Siaga">Siaga</option>
+              <option value="Penggalang" selected>Penggalang</option>
+              <option value="Penegak">Penegak</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-700">Sangga / Regu</label>
+            <input id="signin-sangga" type="text" value="Sangga Perintis" class="w-full mt-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">Pangkalan / Sekolah</label>
+          <input id="signin-pangkalan" type="text" value="SEKOLAH DASAR" class="w-full mt-1 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-700">Kata Sandi Baru</label>
+          <input id="signin-pass" type="password" class="w-full mt-1 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-amber-700" placeholder="Minimal 4 karakter" />
+        </div>
+        <button onclick="handleAuthSignIn()" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Sign in & Daftar Baru</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APLIKASI UTAMA (SETELAH LOG IN / SIGN IN) ================= -->
+  <div id="main-app" class="hidden">
+    <!-- HEADER ATAS -->
+    <header class="scout-header text-white px-4 pt-4 pb-5 shadow-md">
+      <div class="flag-ribbon"></div>
+
+      <!-- Baris 1: Logo Tunas, Judul Gudep, Notif & Log out -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center shadow-inner shrink-0">
+            <i class="fa-solid fa-seedling text-amber-950 text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-[13px] font-extrabold tracking-wide leading-tight uppercase">PRAMUKA online</h1>
+            <p class="text-[11px] text-amber-100/90 leading-tight">Gugus Depan Pramuka</p>
+            <p class="text-[10.5px] font-semibold text-amber-300 leading-tight">Pasukan Pramuka Siaga - Penegak</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="showToast('Tidak ada notifikasi baru')" class="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25">
+            <i class="fa-regular fa-bell text-sm"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+          </button>
+          <button onclick="handleLogout()" title="Log out" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-red-500/80 transition">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
         </div>
       </div>
 
-      <div class="border-l border-white/15 pl-3">
-        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
-          <span class="flex items-center gap-1.5 text-sky-400"><i class="fa-solid fa-award"></i> <span class="text-white">SKK</span></span>
-          <span id="header-skk-pct">0%</span>
+      <!-- Baris 2: Salam Pramuka & Nama User -->
+      <div class="mt-3">
+        <p class="text-[10px] font-bold tracking-widest text-amber-200/80 uppercase">SALAM PRAMUKA</p>
+        <h2 id="header-user-name" class="text-lg font-extrabold tracking-tight leading-snug">Galileo</h2>
+      </div>
+
+      <!-- Baris 3: Progress Bar SKU & SKK -->
+      <div class="mt-2.5 bg-black/25 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-2 grid grid-cols-2 gap-3">
+        <div>
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+            <span class="flex items-center gap-1.5 text-amber-300"><i class="fa-solid fa-book-bookmark"></i> <span class="text-white">SKU</span></span>
+            <span id="header-sku-pct">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="header-sku-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-          <div id="header-skk-bar" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+
+        <div class="border-l border-white/15 pl-3">
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+            <span class="flex items-center gap-1.5 text-sky-400"><i class="fa-solid fa-award"></i> <span class="text-white">SKK</span></span>
+            <span id="header-skk-pct">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="header-skk-bar" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- ================= KONTEN DINAMIS PER HALAMAN ================= -->
-  <main id="main-content" class="px-4 pt-4">
-    <!-- Konten di-render oleh JavaScript -->
-  </main>
+    <!-- KONTEN DINAMIS PER HALAMAN -->
+    <main id="main-content" class="px-4 pt-4">
+      <!-- Konten di-render oleh JavaScript -->
+    </main>
 
-  <!-- ================= BOTTOM NAVIGATION BAR ================= -->
-  <nav class="bottom-nav grid grid-cols-7 items-center text-center px-1">
-    <button onclick="navigate('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-solid fa-house text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Beranda</span>
-    </button>
-
-    <button onclick="navigate('ambalan')" id="nav-ambalan" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-solid fa-campground text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Ambalan</span>
-    </button>
-
-    <button onclick="navigate('materi')" id="nav-materi" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-solid fa-book-open text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Materi</span>
-    </button>
-
-    <!-- Tombol Tengah KTA -->
-    <div class="flex flex-col items-center justify-center">
-      <button onclick="navigate('kta')" class="kta-fab">
-        <i class="fa-solid fa-id-card text-lg"></i>
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav grid grid-cols-7 items-center text-center px-1">
+      <button onclick="navigate('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-solid fa-house text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Beranda</span>
       </button>
-      <span id="nav-kta-label" class="text-[10px] font-bold text-gray-500 mt-0.5">KTA</span>
-    </div>
 
-    <button onclick="navigate('anggota')" id="nav-anggota" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-solid fa-users text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Anggota</span>
-    </button>
+      <button onclick="navigate('ambalan')" id="nav-ambalan" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-solid fa-campground text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Ambalan</span>
+      </button>
 
-    <button onclick="navigate('kurikulum')" id="nav-kurikulum" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-solid fa-graduation-cap text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Kurikulum</span>
-    </button>
+      <button onclick="navigate('materi')" id="nav-materi" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-solid fa-book-open text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Materi</span>
+      </button>
 
-    <button onclick="navigate('profil')" id="nav-profil" class="nav-btn flex flex-col items-center justify-center text-gray-500">
-      <i class="fa-regular fa-user text-base mb-0.5"></i>
-      <span class="text-[10px] font-semibold">Profil</span>
-    </button>
-  </nav>
+      <!-- Tombol Tengah KTA -->
+      <div class="flex flex-col items-center justify-center">
+        <button onclick="navigate('kta')" class="kta-fab">
+          <i class="fa-solid fa-id-card text-lg"></i>
+        </button>
+        <span id="nav-kta-label" class="text-[10px] font-bold text-gray-500 mt-0.5">KTA</span>
+      </div>
+
+      <button onclick="navigate('anggota')" id="nav-anggota" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-solid fa-users text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Anggota</span>
+      </button>
+
+      <button onclick="navigate('kurikulum')" id="nav-kurikulum" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-solid fa-graduation-cap text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Kurikulum</span>
+      </button>
+
+      <button onclick="navigate('profil')" id="nav-profil" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+        <i class="fa-regular fa-user text-base mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Profil</span>
+      </button>
+    </nav>
+  </div>
 </div>
 
 <!-- ================= MODAL DETAIL MATERI / INFO ================= -->
@@ -337,35 +425,6 @@
       </button>
     </div>
     <div id="modal-body" class="mt-3 text-sm text-gray-600 whitespace-pre-line leading-relaxed"></div>
-  </div>
-</div>
-
-<!-- ================= MODAL LOGIN / GANTI AKUN ================= -->
-<div id="modal-login" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl">
-    <div class="text-center mb-4">
-      <div class="w-12 h-12 rounded-2xl bg-amber-900 text-amber-400 flex items-center justify-center mx-auto mb-2 text-xl">
-        <i class="fa-solid fa-seedling"></i>
-      </div>
-      <h3 class="font-extrabold text-gray-800 text-base">Masuk Gudep Digital</h3>
-      <p class="text-xs text-gray-500">Gunakan NTA & Kata Sandi Anggota</p>
-    </div>
-    <div class="space-y-3">
-      <div>
-        <label class="text-xs font-bold text-gray-700">Nomor Tanda Anggota (NTA)</label>
-        <input id="login-nta" type="text" value="35.16.01.017" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:outline-amber-700" placeholder="Contoh: 35.16.01.017" />
-      </div>
-      <div>
-        <label class="text-xs font-bold text-gray-700">Kata Sandi</label>
-        <input id="login-pass" type="password" value="123456" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:outline-amber-700" placeholder="******" />
-      </div>
-      <button onclick="handleLogin()" class="w-full py-2.5 bg-[#5c3618] text-white font-bold rounded-xl text-sm hover:bg-[#462811]">
-        Masuk Sekarang
-      </button>
-      <button onclick="closeModal('modal-login')" class="w-full py-2 text-xs text-gray-500 font-semibold">
-        Batal
-      </button>
-    </div>
   </div>
 </div>
 
@@ -391,6 +450,7 @@
   // =========================================================================
   // 2. STATE APLIKASI & DATA FALLBACK
   // =========================================================================
+  let isLoggedIn = false;
   let currentTab = 'beranda';
   let currentUser = {
     nta: '35.16.01.017',
@@ -501,7 +561,6 @@
   // 3. INISIALISASI & SINKRONISASI SUPABASE
   // =========================================================================
   async function initApp() {
-    updateHeaderUI();
     if (supabaseClient) {
       try {
         const { data: madingData } = await supabaseClient.from('mading').select('*').order('id', { ascending: false });
@@ -513,7 +572,30 @@
         console.warn("Mode offline/demo aktif:", e);
       }
     }
-    navigate('beranda');
+
+    const savedSession = localStorage.getItem('pramuka_session_user');
+    if (savedSession) {
+      try {
+        currentUser = JSON.parse(savedSession);
+        enterMainApp('beranda');
+        return;
+      } catch (_) {}
+    }
+    showAuthScreen();
+  }
+
+  function showAuthScreen() {
+    isLoggedIn = false;
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+  }
+
+  function enterMainApp(tab = 'beranda') {
+    isLoggedIn = true;
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    updateHeaderUI();
+    navigate(tab);
   }
 
   function updateHeaderUI() {
@@ -528,6 +610,7 @@
   // 4. NAVIGASI HALAMAN
   // =========================================================================
   function navigate(tab) {
+    if (!isLoggedIn) return showAuthScreen();
     currentTab = tab;
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -938,6 +1021,11 @@
           <div class="flex justify-between"><span class="text-gray-500">Sangga / Regu</span><span class="font-bold text-gray-800">${currentUser.sangga}</span></div>
           <div class="flex justify-between"><span class="text-gray-500">Pangkalan</span><span class="font-bold text-gray-800">${currentUser.pangkalan}</span></div>
         </div>
+
+        <button onclick="handleLogout()" class="mt-4 w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Log out</span>
+        </button>
       </div>
     `;
   }
@@ -1076,6 +1164,7 @@
     try {
       const url = await sendToGoogleDrive(input.files[0], 'Foto_Profil_KTA');
       currentUser.foto_url = url;
+      localStorage.setItem('pramuka_session_user', JSON.stringify(currentUser));
       if (supabaseClient) {
         await supabaseClient.from('anggota').update({ foto_url: url }).eq('nta', currentUser.nta);
       }
@@ -1087,32 +1176,122 @@
   }
 
   // =========================================================================
-  // 7. AUTENTIKASI & MODAL HELPER
+  // 7. LOG IN / SIGN IN / LOG OUT & MODAL HELPER
   // =========================================================================
-  async function handleLogin() {
-    const nta = document.getElementById('login-nta').value.trim();
-    const pass = document.getElementById('login-pass').value.trim();
+  function switchAuthTab(mode) {
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignin = document.getElementById('tab-signin');
+    const formLogin = document.getElementById('form-login');
+    const formSignin = document.getElementById('form-signin');
+
+    if (mode === 'login') {
+      tabLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-[#5c3618] text-white shadow-sm transition';
+      tabSignin.className = 'py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition';
+      formLogin.classList.remove('hidden');
+      formSignin.classList.add('hidden');
+    } else {
+      tabSignin.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-[#5c3618] text-white shadow-sm transition';
+      tabLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-gray-900 transition';
+      formSignin.classList.remove('hidden');
+      formLogin.classList.add('hidden');
+    }
+  }
+
+  async function handleAuthLogin() {
+    const nta = document.getElementById('auth-login-nta').value.trim();
+    const pass = document.getElementById('auth-login-pass').value.trim();
+
+    if (!nta || !pass) {
+      return showToast('Lengkapi NTA dan Kata Sandi!');
+    }
 
     if (supabaseClient) {
-      const { data } = await supabaseClient.from('anggota').select('*').eq('nta', nta).eq('password', pass).single();
-      if (data) {
-        currentUser = data;
-        updateHeaderUI();
-        closeModal('modal-login');
-        navigate('beranda');
-        return showToast(`Selamat datang, ${data.nama}!`);
+      try {
+        const { data } = await supabaseClient.from('anggota').select('*').eq('nta', nta).eq('password', pass).single();
+        if (data) {
+          currentUser = data;
+          localStorage.setItem('pramuka_session_user', JSON.stringify(currentUser));
+          enterMainApp('beranda');
+          return showToast(`Log in berhasil, ${data.nama}!`);
+        }
+      } catch (_) {}
+    }
+
+    const foundLocal = state.anggotaList.find(a => a.nta === nta);
+    if (nta === '00.00.00.001') {
+      currentUser = { ...currentUser, nta, nama: 'administrator', role: 'admin' };
+    } else if (foundLocal) {
+      currentUser = {
+        ...currentUser,
+        nta: foundLocal.nta,
+        nama: foundLocal.nama,
+        sangga: foundLocal.sangga,
+        tingkatan: foundLocal.tingkatan.split(' ')[0] || 'Penggalang',
+        foto_url: foundLocal.foto,
+        role: 'anggota'
+      };
+    } else {
+      currentUser = { ...currentUser, nta, nama: 'Galileo', role: 'anggota' };
+    }
+
+    localStorage.setItem('pramuka_session_user', JSON.stringify(currentUser));
+    enterMainApp('beranda');
+    showToast(`Log in sebagai ${currentUser.nama}`);
+  }
+
+  async function handleAuthSignIn() {
+    const nama = document.getElementById('signin-nama').value.trim();
+    const nta = document.getElementById('signin-nta').value.trim();
+    const tingkatan = document.getElementById('signin-tingkatan').value;
+    const sangga = document.getElementById('signin-sangga').value.trim() || 'Sangga Perintis';
+    const pangkalan = document.getElementById('signin-pangkalan').value.trim() || 'SEKOLAH DASAR';
+    const pass = document.getElementById('signin-pass').value.trim();
+
+    if (!nama || !nta || !pass) {
+      return showToast('Isi Nama Lengkap, NTA, dan Kata Sandi!');
+    }
+
+    const newMember = {
+      nta,
+      nama,
+      password: pass,
+      tingkatan,
+      sub_tingkat: tingkatan === 'Siaga' ? 'Mula' : tingkatan === 'Penggalang' ? 'Ramu' : 'Bantara',
+      sangga,
+      pangkalan: pangkalan.toUpperCase(),
+      foto_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80',
+      sku_persen: 0,
+      skk_persen: 0,
+      role: 'anggota'
+    };
+
+    if (supabaseClient) {
+      try {
+        await supabaseClient.from('anggota').insert([newMember]);
+      } catch (e) {
+        console.warn('Simpan ke Supabase gagal:', e);
       }
     }
 
-    if (nta === '00.00.00.001') {
-      currentUser = { ...currentUser, nta, nama: 'administrator', role: 'admin' };
-    } else {
-      currentUser = { ...currentUser, nta: nta || '35.16.01.017', nama: 'Galileo', role: 'anggota' };
-    }
-    updateHeaderUI();
-    closeModal('modal-login');
-    navigate('beranda');
-    showToast(`Masuk sebagai ${currentUser.nama}`);
+    state.anggotaList.unshift({
+      nta: newMember.nta,
+      nama: newMember.nama,
+      sangga: newMember.sangga,
+      tingkatan: `${newMember.tingkatan} ${newMember.sub_tingkat}`,
+      foto: newMember.foto_url
+    });
+
+    currentUser = newMember;
+    localStorage.setItem('pramuka_session_user', JSON.stringify(currentUser));
+    enterMainApp('beranda');
+    showToast(`Pendaftaran berhasil! Selamat datang, ${nama}`);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('pramuka_session_user');
+    showAuthScreen();
+    switchAuthTab('login');
+    showToast('Anda telah Log out');
   }
 
   function openDetailModal(badge, title, body) {
@@ -1120,12 +1299,6 @@
     document.getElementById('modal-title').innerText = title;
     document.getElementById('modal-body').innerText = body;
     const modal = document.getElementById('modal-detail');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-
-  function openLoginModal() {
-    const modal = document.getElementById('modal-login');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   }
