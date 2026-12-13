@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pramuka</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #e5e7eb;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Frame Mobile-First */
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #f8f9fa;
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.12);
+      overflow-x: hidden;
+    }
+
+    /* Header Cokelat Pramuka Khas */
+    .scout-header {
+      background: linear-gradient(145deg, #4b2b11 0%, #6b3f1d 65%, #7c4a23 100%);
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      border-bottom: 3px solid #f59e0b;
+      position: relative;
+    }
+
+    /* Ribbon Merah Putih di Header */
+    .flag-ribbon {
+      position: absolute;
+      top: 0;
+      right: 104px;
+      width: 18px;
+      height: 36px;
+      background: linear-gradient(to right, #dc2626 50%, #ffffff 50%);
+      clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Ikon Bulat Menu Ambalan */
+    .ambalan-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #593315 0%, #361d09 100%);
+      border: 3.5px solid #f59e0b;
+      box-shadow: 0 6px 14px rgba(89, 51, 21, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .ambalan-circle:active {
+      transform: scale(0.94);
+    }
+
+    /* Ikon Kotak Rounded Menu Kurikulum */
+    .kurikulum-box {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .kurikulum-box:active {
+      transform: scale(0.94);
+    }
+
+    /* Ukuran Fisik Standar CR80 / ISO ID-1: 85.60mm x 53.98mm */
+    .kta-cr80 {
+      width: 85.6mm;
+      height: 53.98mm;
+      max-width: 100%;
+      aspect-ratio: 85.6 / 53.98;
+      border-radius: 3.18mm;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 0.25mm solid #d1d5db;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      position: relative;
+    }
+
+    .kta-cr80-header {
+      height: 12.5mm;
+      background: #4b2b11;
+      color: #ffffff;
+      padding: 1.5mm 3mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .kta-cr80-body {
+      flex: 1;
+      padding: 2.2mm 3mm;
+      background: linear-gradient(135deg, #f9fafb 0%, #f3f1ed 60%, #fef3c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5mm;
+    }
+
+    .kta-cr80-photo {
+      width: 16.5mm;
+      height: 22mm;
+      object-fit: cover;
+      border-radius: 1.5mm;
+      border: 0.5mm solid #ffffff;
+      box-shadow: 0 1mm 3mm rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-top: 1px solid #ececec;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+      z-index: 40;
+      height: 68px;
+    }
+
+    .kta-fab {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #6b3f1d, #4b2b11);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(75, 43, 17, 0.38);
+      margin-top: -26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: transform 0.15s ease;
+    }
+    .kta-fab:active {
+      transform: scale(0.92);
+    }
+
+    /* Hide scrollbar untuk horizontal pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print KTA Presisi Ukuran CR80 (85.6mm x 53.98mm) */
+    @media print {
+      @page {
+        size: 85.6mm 53.98mm;
+        margin: 0;
+      }
+
+      html, body {
+        width: 85.6mm;
+        height: 53.98mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #kta-print-area,
+      #kta-print-area * {
+        visibility: visible;
+      }
+
+      #kta-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 85.6mm !important;
+        height: 53.98mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ================= HEADER ATAS ================= -->
+  <header class="scout-header text-white px-4 pt-4 pb-5 shadow-md">
+    <div class="flag-ribbon"></div>
+
+    <!-- Baris 1: Logo Tunas, Judul Gudep, Notif & Logout -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center shadow-inner shrink-0">
+          <i class="fa-solid fa-seedling text-amber-950 text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-[13px] font-extrabold tracking-wide leading-tight uppercase">PRAMUKA online</h1>
+          <p class="text-[11px] text-amber-100/90 leading-tight">Gugus Depan Pramuka</p>
+          <p class="text-[10.5px] font-semibold text-amber-300 leading-tight">Pasukan Pramuka Siaga - Penegak</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="showToast('Tidak ada notifikasi baru')" class="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <button onclick="openLoginModal()" title="Ganti Akun / Login" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25">
+          <i class="fa-solid fa-right-from-bracket text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Baris 2: Salam Pramuka & Nama User -->
+    <div class="mt-3">
+      <p class="text-[10px] font-bold tracking-widest text-amber-200/80 uppercase">SALAM PRAMUKA</p>
+      <h2 id="header-user-name" class="text-lg font-extrabold tracking-tight leading-snug">Galileo</h2>
+    </div>
+
+    <!-- Baris 3: Progress Bar SKU & SKK -->
+    <div class="mt-2.5 bg-black/25 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-2 grid grid-cols-2 gap-3">
+      <div>
+        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+          <span class="flex items-center gap-1.5 text-amber-300"><i class="fa-solid fa-book-bookmark"></i> <span class="text-white">SKU</span></span>
+          <span id="header-sku-pct">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+          <div id="header-sku-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="border-l border-white/15 pl-3">
+        <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+          <span class="flex items-center gap-1.5 text-sky-400"><i class="fa-solid fa-award"></i> <span class="text-white">SKK</span></span>
+          <span id="header-skk-pct">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+          <div id="header-skk-bar" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= KONTEN DINAMIS PER HALAMAN ================= -->
+  <main id="main-content" class="px-4 pt-4">
+    <!-- Konten di-render oleh JavaScript -->
+  </main>
+
+  <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+  <nav class="bottom-nav grid grid-cols-7 items-center text-center px-1">
+    <button onclick="navigate('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-solid fa-house text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Beranda</span>
+    </button>
+
+    <button onclick="navigate('ambalan')" id="nav-ambalan" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-solid fa-campground text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Ambalan</span>
+    </button>
+
+    <button onclick="navigate('materi')" id="nav-materi" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-solid fa-book-open text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Materi</span>
+    </button>
+
+    <!-- Tombol Tengah KTA -->
+    <div class="flex flex-col items-center justify-center">
+      <button onclick="navigate('kta')" class="kta-fab">
+        <i class="fa-solid fa-id-card text-lg"></i>
+      </button>
+      <span id="nav-kta-label" class="text-[10px] font-bold text-gray-500 mt-0.5">KTA</span>
+    </div>
+
+    <button onclick="navigate('anggota')" id="nav-anggota" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-solid fa-users text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Anggota</span>
+    </button>
+
+    <button onclick="navigate('kurikulum')" id="nav-kurikulum" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-solid fa-graduation-cap text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Kurikulum</span>
+    </button>
+
+    <button onclick="navigate('profil')" id="nav-profil" class="nav-btn flex flex-col items-center justify-center text-gray-500">
+      <i class="fa-regular fa-user text-base mb-0.5"></i>
+      <span class="text-[10px] font-semibold">Profil</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ================= MODAL DETAIL MATERI / INFO ================= -->
+<div id="modal-detail" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-4">
+  <div class="bg-white w-full max-w-[400px] rounded-2xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto">
+    <div class="flex justify-between items-start border-b pb-3">
+      <div>
+        <span id="modal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">INFO</span>
+        <h3 id="modal-title" class="text-base font-extrabold text-gray-800 mt-1">Judul</h3>
+      </div>
+      <button onclick="closeModal('modal-detail')" class="text-gray-400 hover:text-gray-700 text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="modal-body" class="mt-3 text-sm text-gray-600 whitespace-pre-line leading-relaxed"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL LOGIN / GANTI AKUN ================= -->
+<div id="modal-login" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl">
+    <div class="text-center mb-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-900 text-amber-400 flex items-center justify-center mx-auto mb-2 text-xl">
+        <i class="fa-solid fa-seedling"></i>
+      </div>
+      <h3 class="font-extrabold text-gray-800 text-base">Masuk Gudep Digital</h3>
+      <p class="text-xs text-gray-500">Gunakan NTA & Kata Sandi Anggota</p>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs font-bold text-gray-700">Nomor Tanda Anggota (NTA)</label>
+        <input id="login-nta" type="text" value="35.16.01.017" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:outline-amber-700" placeholder="Contoh: 35.16.01.017" />
+      </div>
+      <div>
+        <label class="text-xs font-bold text-gray-700">Kata Sandi</label>
+        <input id="login-pass" type="password" value="123456" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm focus:outline-amber-700" placeholder="******" />
+      </div>
+      <button onclick="handleLogin()" class="w-full py-2.5 bg-[#5c3618] text-white font-bold rounded-xl text-sm hover:bg-[#462811]">
+        Masuk Sekarang
+      </button>
+      <button onclick="closeModal('modal-login')" class="w-full py-2 text-xs text-gray-500 font-semibold">
+        Batal
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST NOTIFICATION ================= -->
+<div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 hidden transition-opacity">
+  Notifikasi
+</div>
+
+<script>
+  // =========================================================================
+  // 1. KONFIGURASI BACKEND (SUPABASE & GOOGLE APPS SCRIPT)
+  // =========================================================================
+  const SUPABASE_URL = "https://iafjryjywalauyzgntzr.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_mNK4EtdMDEu3yTvjfXybSg_Tr2iY2nk";
+  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzSGPTd08kFEJDjTnkIxoc06d59lOBs8lXqnCtJeuufvE5JfsX-h8SzLunTtHgOcWbg/exec";
+  const KTA_LOGO_URL = "https://raw.githubusercontent.com/tamanjuwita/cobalagi/refs/heads/main/INTERNET.png";
+
+  let supabaseClient = null;
+  if (!SUPABASE_URL.includes("GANTI_PROJECT")) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  // =========================================================================
+  // 2. STATE APLIKASI & DATA FALLBACK
+  // =========================================================================
+  let currentTab = 'beranda';
+  let currentUser = {
+    nta: '35.16.01.017',
+    nama: 'Galileo',
+    tingkatan: 'Penggalang',
+    sub_tingkat: 'Ramu',
+    sangga: 'Sangga Perintis',
+    pangkalan: 'SEKOLAH DASAR',
+    foto_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80',
+    sku_persen: 0,
+    skk_persen: 0,
+    role: 'anggota'
+  };
+
+  let state = {
+    mading: [
+      {
+        id: 1,
+        penulis: 'administrator',
+        role: 'admin',
+        created_at: '10 Oct 2026, 22:07',
+        konten: '**SELAMAT DATANG**\n**WELCOME TO GUDEP 28001-28002**\n**PASUKAN SYEKH MAGELUNG SAKTI - NYI MAS GANDASARI**\n\nSEKOLAH PRAMUKA \nKabupaten Kota\n\n*"Bersama dalam Persaudaraan, Tangguh dalam Pengabdian"*',
+        media_url: ''
+      }
+    ],
+    materi: [
+      {
+        id: 1,
+        kategori: 'PENGETAHUAN UMUM',
+        judul: 'Trisaty & Dasa Darma',
+        deskripsi: 'Kode kehormatan, janji, dan 10 moral utama anggota Pramuka.',
+        isi_lengkap: 'TRI SATYA:\nDemi kehormatanku aku berjanji akan bersungguh-sungguh:\n1. Menjalankan kewajibanku terhadap Tuhan, Negara Kesatuan Republik Indonesia dan mengamalkan Pancasila.\n2. Menolong sesama hidup dan mempersiapkan diri membangun masyarakat.\n3. Menepati Dasa Darma.\n\nDASA DARMA PRAMUKA:\n1. Taqwa kepada Tuhan Yang Maha Esa.\n2. Cinta alam dan kasih sayang sesama manusia.\n3. Patriot yang sopan dan kesatria.\n4. Patuh dan suka bermusyawarah.\n5. Rela menolong dan tabah.\n6. Rajin, terampil dan gembira.\n7. Hemat, cermat dan bersahaja.\n8. Disiplin, berani dan setia.\n9. Bertanggung jawab dan dapat dipercaya.\n10. Suci dalam pikiran, perkataan dan perbuatan.',
+        ikon: 'fa-book'
+      },
+      {
+        id: 2,
+        kategori: 'AMBALAN JAYARATIH',
+        judul: 'Sandi Morse',
+        deskripsi: 'Representasi alfabet dan angka menggunakan titik dan garis.',
+        isi_lengkap: 'Sandi Morse menggunakan kombinasi titik (.) dan strip (-).\nContoh:\nA = .-\nB = -...\nC = -.-.\nS.O.S = ... --- ...',
+        ikon: 'fa-bolt'
+      },
+      {
+        id: 3,
+        kategori: 'FUNDAMENTAL',
+        judul: 'Dasa Dharma',
+        deskripsi: '10 Pedoman moral utama bagi setiap anggota Pramuka.',
+        isi_lengkap: 'Dasa Dharma berasal dari kata Dasa (sepuluh) dan Dharma (perbuatan terpuji/kewajiban). Merupakan pedoman tingkah laku Pramuka sehari-hari.',
+        ikon: 'fa-book'
+      }
+    ],
+    anggotaList: [
+      { nta: '35.16.01.017', nama: 'Galileo', sangga: 'Sangga Perintis', tingkatan: 'Penggalang Ramu', foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80' },
+      { nta: '35.16.01.018', nama: 'Siti Aisyah', sangga: 'Sangga Pencoba', tingkatan: 'Penggalang Rakit', foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80' },
+      { nta: '35.16.01.019', nama: 'Ahmad Fauzi', sangga: 'Sangga Pendobrak', tingkatan: 'Penggalang Terap', foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80' }
+    ],
+    skuTingkat: 'Siaga',
+    skuSubTingkat: 'Mula',
+    skuStatusMap: { 1: 'Belum Lulus' },
+    materiFilter: 'Semua',
+    materiSearch: '',
+    selectedMadingFile: null
+  };
+
+  const skuDatabase = [
+    {
+      id: 1,
+      tingkatan: 'Siaga',
+      sub_tingkat: 'Mula',
+      poin_ke: 1,
+      kategori_poin: 'Agama Islam:',
+      syarat_list: [
+        'Dapat menyebutkan Rukun Iman dan Rukun Islam.',
+        'Dapat mengucapkan Syahadat dan menyebutkan artinya.',
+        'Dapat menghafal Surat Al-Fatihah dan menyebutkan artinya.',
+        'Dapat menghafal 3 surat pendek dan menyebutkan artinya.',
+        'Dapat mengetahui tatacara berwudhu beserta doanya.',
+        'Dapat melaksanakan gerakan sholat dan bacaannya.',
+        "Dapat menghafal sedikitnya 3 do'a harian."
+      ]
+    },
+    {
+      id: 2,
+      tingkatan: 'Penggalang',
+      sub_tingkat: 'Ramu',
+      poin_ke: 1,
+      kategori_poin: 'Keagamaan & Moral:',
+      syarat_list: [
+        'Selalu taat menjalankan ibadah sesuai agamanya secara tertib.',
+        'Dapat menjelaskan bentuk toleransi beragama di lingkungan sekitar.',
+        'Dapat menghafal dan mengamalkan Tri Satya dan Dasa Darma.'
+      ]
+    },
+    {
+      id: 3,
+      tingkatan: 'Penegak',
+      sub_tingkat: 'Bantara',
+      poin_ke: 1,
+      kategori_poin: 'Spiritual & Kepemimpinan:',
+      syarat_list: [
+        'Dapat memaknai rukun iman dan rukun Islam dalam kehidupan bermasyarakat.',
+        'Mampu memimpin doa dalam kegiatan ambalan.'
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 3. INISIALISASI & SINKRONISASI SUPABASE
+  // =========================================================================
+  async function initApp() {
+    updateHeaderUI();
+    if (supabaseClient) {
+      try {
+        const { data: madingData } = await supabaseClient.from('mading').select('*').order('id', { ascending: false });
+        if (madingData && madingData.length > 0) state.mading = madingData;
+
+        const { data: materiData } = await supabaseClient.from('materi').select('*');
+        if (materiData && materiData.length > 0) state.materi = materiData;
+      } catch (e) {
+        console.warn("Mode offline/demo aktif:", e);
+      }
+    }
+    navigate('beranda');
+  }
+
+  function updateHeaderUI() {
+    document.getElementById('header-user-name').innerText = currentUser.nama;
+    document.getElementById('header-sku-pct').innerText = currentUser.sku_persen + '%';
+    document.getElementById('header-sku-bar').style.width = currentUser.sku_persen + '%';
+    document.getElementById('header-skk-pct').innerText = currentUser.skk_persen + '%';
+    document.getElementById('header-skk-bar').style.width = currentUser.skk_persen + '%';
+  }
+
+  // =========================================================================
+  // 4. NAVIGASI HALAMAN
+  // =========================================================================
+  function navigate(tab) {
+    currentTab = tab;
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.remove('text-amber-800');
+      btn.classList.add('text-gray-500');
+    });
+    document.getElementById('nav-kta-label').classList.remove('text-amber-800');
+    document.getElementById('nav-kta-label').classList.add('text-gray-500');
+
+    const activeBtn = document.getElementById('nav-' + tab);
+    if (activeBtn) {
+      activeBtn.classList.remove('text-gray-500');
+      activeBtn.classList.add('text-amber-800');
+    } else if (tab === 'kta') {
+      document.getElementById('nav-kta-label').classList.remove('text-gray-500');
+      document.getElementById('nav-kta-label').classList.add('text-amber-800');
+    }
+
+    const container = document.getElementById('main-content');
+    switch (tab) {
+      case 'beranda': renderBeranda(container); break;
+      case 'ambalan': renderAmbalan(container); break;
+      case 'materi': renderMateri(container); break;
+      case 'kta': renderKTA(container); break;
+      case 'anggota': renderAnggota(container); break;
+      case 'kurikulum': renderKurikulum(container); break;
+      case 'sku': renderSKU(container); break;
+      case 'profil': renderProfil(container); break;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =========================================================================
+  // 5. RENDER TIAP HALAMAN
+  // =========================================================================
+  function renderBeranda(el) {
+    let postsHTML = state.mading.map(post => {
+      const formattedText = post.konten.replace(/\*\*(.*?)\*\*/g, '<strong class="font-extrabold text-gray-900">$1</strong>');
+      const initial = post.penulis ? post.penulis[0].toUpperCase() : 'A';
+      const isAdmin = post.role === 'admin';
+
+      return `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-3">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-[#6b3f1d] text-white font-bold flex items-center justify-center text-sm shrink-0">
+              ${initial}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-gray-800">${post.penulis}</span>
+                ${isAdmin ? '<span class="text-[9px] font-extrabold bg-red-100 text-red-600 px-1.5 py-0.5 rounded uppercase">ADMIN</span>' : ''}
+              </div>
+              <p class="text-[11px] text-gray-400"><i class="fa-regular fa-clock mr-1"></i>${post.created_at || 'Baru saja'}</p>
+            </div>
+          </div>
+          <div class="text-[13px] text-gray-700 whitespace-pre-line leading-relaxed">${formattedText}</div>
+          ${post.media_url ? `<img src="${post.media_url}" class="mt-3 rounded-xl w-full max-h-60 object-cover border" alt="Media Mading" />` : ''}
+        </div>
+      `;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center gap-2.5 mb-3">
+        <i class="fa-solid fa-bullhorn text-[#6b3f1d] text-lg"></i>
+        <h2 class="font-extrabold text-gray-800 text-base">Mading & Pengumuman</h2>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-[#6b3f1d] text-white font-bold flex items-center justify-center text-sm">
+            ${currentUser.nama[0].toUpperCase()}
+          </div>
+          <div>
+            <p class="font-bold text-sm text-gray-800 leading-tight">${currentUser.nama}</p>
+            <p class="text-[11px] text-gray-400">Bagikan info atau media dengan ambalan</p>
+          </div>
+        </div>
+
+        <textarea id="mading-input" rows="3" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-amber-700 resize-none" placeholder="Tulis pengumuman, berita, atau info kegiatan..."></textarea>
+
+        <div id="mading-file-preview" class="text-xs text-amber-800 font-semibold mt-1.5 hidden"></div>
+
+        <div class="flex items-center justify-between mt-3">
+          <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-2">
+            <i class="fa-regular fa-image text-rose-500"></i>
+            <span>Foto / Video</span>
+            <input type="file" accept="image/*" class="hidden" onchange="previewMadingFile(this)" />
+          </label>
+
+          <button id="btn-bagikan" onclick="postMading()" class="bg-[#5c3618] hover:bg-[#462811] text-white text-xs font-bold px-5 py-2.5 rounded-full flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Bagikan</span>
+          </button>
+        </div>
+      </div>
+
+      <div>${postsHTML}</div>
+    `;
+  }
+
+  function renderAmbalan(el) {
+    const menus = [
+      { title: 'Organisasi', icon: 'fa-users-gear', desc: 'Struktur Dewan Kerja Ambalan & Pasukan Gudep 28001-28002.' },
+      { title: 'Program', icon: 'fa-clipboard-check', desc: 'Program Kerja Tahunan, Latihan Rutin Mingguan, dan Perkemahan.' },
+      { title: 'Bina Satuan', icon: 'fa-campground', desc: 'Administrasi pembinaan satuan Siaga, Penggalang, dan Penegak.' },
+      { title: 'Prestasi', icon: 'fa-trophy', desc: 'Daftar kejuaraan Lomba Tingkat (LT), Jambore, dan penghargaan Gudep.' },
+      { title: 'Media Sosial', icon: 'fa-hashtag', desc: 'Kanal resmi YouTube, Instagram, TikTok, dan Facebook Gudep 28001-28002.' }
+    ];
+
+    el.innerHTML = `
+      <div class="bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-gray-100 flex items-center gap-2.5 mb-6">
+        <i class="fa-solid fa-campground text-[#6b3f1d] text-lg"></i>
+        <h2 class="font-extrabold text-gray-800 text-base">Menu Utama Ambalan</h2>
+      </div>
+
+      <div class="grid grid-cols-3 gap-y-6 gap-x-3 text-center px-1">
+        ${menus.map(m => `
+          <button onclick="openDetailModal('AMBALAN', '${m.title}', '${m.desc}')" class="flex flex-col items-center group">
+            <div class="ambalan-circle mb-2">
+              <i class="fa-solid ${m.icon} text-amber-400 text-3xl"></i>
+            </div>
+            <span class="text-xs font-bold text-gray-800">${m.title}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderMateri(el) {
+    const categories = ['Semua', 'Fundamental', 'Pengetahuan Umum'];
+    const filtered = state.materi.filter(item => {
+      const matchCat = state.materiFilter === 'Semua' || item.kategori.toLowerCase() === state.materiFilter.toLowerCase();
+      const matchSearch = item.judul.toLowerCase().includes(state.materiSearch.toLowerCase()) ||
+                          item.deskripsi.toLowerCase().includes(state.materiSearch.toLowerCase());
+      return matchCat && matchSearch;
+    });
+
+    el.innerHTML = `
+      <div class="relative mb-3">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-800/70 text-sm"></i>
+        <input type="text" value="${state.materiSearch}" oninput="state.materiSearch = this.value; renderMateri(document.getElementById('main-content'))"
+          placeholder="Cari materi pramuka..."
+          class="w-full bg-white border border-amber-900/20 rounded-2xl pl-10 pr-4 py-2.5 text-sm focus:outline-amber-700 shadow-sm" />
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+        ${categories.map(cat => {
+          const active = state.materiFilter === cat;
+          return `
+            <button onclick="state.materiFilter='${cat}'; renderMateri(document.getElementById('main-content'))"
+              class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#5c3618] text-white shadow-sm' : 'bg-[#ede5dc] text-[#5c3618]'}">
+              ${cat}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="space-y-3">
+        ${filtered.map(m => `
+          <div onclick="openDetailModal('${m.kategori}', '${m.judul}', \`${m.isi_lengkap}\`)"
+            class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#f5efe8] text-[#6b3f1d] flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid ${m.ikon || 'fa-book'}"></i>
+              </div>
+              <div>
+                <span class="inline-block text-[9.5px] font-extrabold bg-[#f3ece4] text-[#855227] px-2 py-0.5 rounded uppercase mb-1">
+                  ${m.kategori}
+                </span>
+                <h3 class="font-extrabold text-sm text-gray-800 leading-snug">${m.judul}</h3>
+                <p class="text-xs text-gray-500 line-clamp-2 mt-0.5">${m.deskripsi}</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-gray-400 text-xs"></i>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderKTA(el) {
+    el.innerHTML = `
+      <div class="text-center mb-3">
+        <div class="flex items-center justify-center gap-2">
+          <i class="fa-solid fa-id-card text-amber-500 text-base"></i>
+          <h2 class="font-extrabold text-gray-800 text-base">Kartu Tanda Anggota (KTA)</h2>
+        </div>
+        <p class="text-[11px] text-gray-500">Ukuran ISO ID-1 / CR80 (8,56 × 5,4 cm • 85,60 × 53,98 mm)</p>
+      </div>
+
+      <div class="flex justify-center my-4">
+        <div id="kta-print-area" class="kta-cr80">
+          <div class="kta-cr80-header">
+            <img src="${KTA_LOGO_URL}" alt="Logo Kiri KTA" style="width: 7.5mm; height: 7.5mm; object-fit: contain; border-radius: 1mm; flex-shrink: 0;" />
+
+            <div class="text-center leading-tight flex-1">
+              <div style="font-size: 2.1mm; font-weight: 700; letter-spacing: 0.2mm; color: #fde68a; text-transform: uppercase;">
+                KARTU ANGGOTA GUDEP
+              </div>
+              <div style="font-size: 3.1mm; font-weight: 800; letter-spacing: 0.15mm; text-transform: uppercase;">
+                PRAMUKA MA AL MISRI
+              </div>
+            </div>
+
+            <img src="${KTA_LOGO_URL}" alt="Logo Kanan KTA" style="width: 7.5mm; height: 7.5mm; object-fit: contain; border-radius: 1mm; flex-shrink: 0;" />
+          </div>
+
+          <div class="kta-cr80-body">
+            <img src="${currentUser.foto_url}" alt="Foto KTA" class="kta-cr80-photo" />
+
+            <div class="flex-1 text-left" style="line-height: 1.32;">
+              <div style="font-size: 2.5mm; font-weight: 800; color: #1f2937;">${currentUser.nta}</div>
+              <div style="font-size: 3mm; font-weight: 800; color: #111827; margin-top: 0.4mm;">${currentUser.nama}</div>
+              <div style="font-size: 2.4mm; font-weight: 600; color: #4b5563; margin-top: 0.3mm;">${currentUser.sangga}</div>
+              <div style="font-size: 2.2mm; font-weight: 700; color: #374151; text-transform: uppercase; margin-top: 0.3mm;">${currentUser.pangkalan}</div>
+            </div>
+
+            <div id="qrcode-box" style="background: #ffffff; padding: 1mm; border-radius: 1.2mm; border: 0.2mm solid #e5e7eb; flex-shrink: 0;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 mb-4 flex items-center justify-between">
+        <span><i class="fa-solid fa-ruler-combined mr-1.5"></i>Standar CR80</span>
+        <span class="font-bold">85,60 × 53,98 mm</span>
+      </div>
+
+      <button onclick="window.print()" class="w-full py-3 bg-[#1877f2] hover:bg-blue-700 text-white font-bold rounded-full text-sm shadow-md flex items-center justify-center gap-2">
+        <i class="fa-solid fa-print"></i>
+        <span>Cetak KTA (85,6 × 54 mm)</span>
+      </button>
+    `;
+
+    setTimeout(() => {
+      const qrBox = document.getElementById('qrcode-box');
+      if (qrBox) {
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, {
+          text: `KTA-PRAMUKA:${currentUser.nta}|${currentUser.nama}`,
+          width: 54,
+          height: 54
+        });
+        const qrImg = qrBox.querySelector('img, canvas');
+        if (qrImg) {
+          qrImg.style.width = '13.5mm';
+          qrImg.style.height = '13.5mm';
+          qrImg.style.display = 'block';
+        }
+      }
+    }, 50);
+  }
+
+  function renderAnggota(el) {
+    el.innerHTML = `
+      <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100 flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-users text-[#6b3f1d] text-lg"></i>
+          <h2 class="font-extrabold text-gray-800 text-base">Daftar Anggota Gudep</h2>
+        </div>
+        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">${state.anggotaList.length} Aktif</span>
+      </div>
+
+      <div class="space-y-2.5">
+        ${state.anggotaList.map(a => `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center gap-3">
+            <img src="${a.foto}" class="w-12 h-12 rounded-full object-cover border border-amber-700/30" />
+            <div class="flex-1">
+              <h4 class="font-extrabold text-sm text-gray-800">${a.nama}</h4>
+              <p class="text-[11px] text-gray-500">NTA: ${a.nta} • ${a.sangga}</p>
+              <span class="inline-block mt-1 text-[10px] font-bold bg-stone-100 text-stone-700 px-2 py-0.5 rounded">${a.tingkatan}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderKurikulum(el) {
+    const items = [
+      { title: 'Pramuka Wajib', bg: 'from-amber-400 to-orange-500', icon: 'fa-campground', action: () => openDetailModal('KURIKULUM', 'Pramuka Wajib', 'Pendidikan Kepramukaan sebagai Ekstrakurikuler Wajib pada Pendidikan Dasar dan Menengah (Permendikbud No. 63 Tahun 2014).') },
+      { title: 'Pramuka Ambalan', bg: 'from-sky-400 to-blue-600', icon: 'fa-people-group', action: () => navigate('ambalan') },
+      { title: 'SKU', sub: 'Syarat Kecakapan Umum', bg: 'from-orange-500 to-amber-700', icon: 'fa-book-bookmark', action: () => navigate('sku') },
+      { title: 'SKK', sub: 'SKK Mandiri', bg: 'from-blue-500 to-indigo-700', icon: 'fa-compass', action: () => openDetailModal('KURIKULUM', 'Syarat Kecakapan Khusus (SKK)', 'Tanda Kecakapan Khusus (TKK) meliputi bidang Agama, Patriotisme, Kesehatan, Ketangkasan, dan Sosial.') }
+    ];
+
+    el.innerHTML = `
+      <div class="bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-gray-100 flex items-center gap-2.5 mb-6">
+        <i class="fa-solid fa-book-open text-[#6b3f1d] text-lg"></i>
+        <h2 class="font-extrabold text-gray-800 text-base">Kurikulum Pramuka</h2>
+      </div>
+
+      <div class="grid grid-cols-3 gap-y-6 gap-x-3 text-center px-1">
+        ${items.map((item, idx) => `
+          <button onclick="handleKurikulumClick(${idx})" class="flex flex-col items-center">
+            <div class="kurikulum-box bg-gradient-to-br ${item.bg} text-white mb-2 p-2">
+              <i class="fa-solid ${item.icon} text-3xl drop-shadow"></i>
+              ${item.sub ? `<span class="text-[9px] font-extrabold mt-1 leading-tight opacity-95">${item.title}</span>` : ''}
+            </div>
+            <span class="text-xs font-bold text-gray-800">${item.title}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    window.handleKurikulumClick = (idx) => items[idx].action();
+  }
+
+  function renderSKU(el) {
+    const tingkatanList = ['Siaga', 'Penggalang', 'Penegak'];
+    const subTingkatMap = {
+      'Siaga': ['Mula', 'Bantu', 'Tata'],
+      'Penggalang': ['Ramu', 'Rakit', 'Terap'],
+      'Penegak': ['Bantara', 'Laksana']
+    };
+
+    const currentSubs = subTingkatMap[state.skuTingkat] || ['Mula'];
+    if (!currentSubs.includes(state.skuSubTingkat)) {
+      state.skuSubTingkat = currentSubs[0];
+    }
+
+    const filteredSKU = skuDatabase.filter(s => s.tingkatan === state.skuTingkat && s.sub_tingkat === state.skuSubTingkat);
+
+    el.innerHTML = `
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+        ${tingkatanList.map(t => {
+          const active = state.skuTingkat === t;
+          return `
+            <button onclick="state.skuTingkat='${t}'; renderSKU(document.getElementById('main-content'))"
+              class="px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap ${active ? 'bg-[#5c3618] text-white' : 'bg-gray-200/80 text-gray-700'}">
+              <i class="fa-solid fa-campground"></i>
+              <span>${t}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar py-2 mb-2">
+        ${currentSubs.map(sub => {
+          const active = state.skuSubTingkat === sub;
+          return `
+            <button onclick="state.skuSubTingkat='${sub}'; renderSKU(document.getElementById('main-content'))"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap border ${active ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-gray-200 text-gray-600'}">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>Sub-Tingkat ${sub}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="flex items-center gap-2 my-3">
+        <i class="fa-solid fa-book-bookmark text-[#6b3f1d]"></i>
+        <h3 class="font-extrabold text-gray-800 text-base">Syarat SKU: ${state.skuTingkat} - ${state.skuSubTingkat}</h3>
+      </div>
+
+      ${filteredSKU.length === 0 ? '<p class="text-xs text-gray-500 bg-white p-4 rounded-2xl">Data poin SKU untuk sub-tingkat ini sedang diperbarui.</p>' : ''}
+      ${filteredSKU.map(item => {
+        const status = state.skuStatusMap[item.id] || 'Belum Lulus';
+        const isDone = status !== 'Belum Lulus';
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-3">
+            <div class="flex justify-between items-center mb-3">
+              <span class="bg-[#5c3618] text-white text-xs font-bold px-3 py-1 rounded-full">Poin ${item.poin_ke}</span>
+              <span class="${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'} text-[11px] font-bold px-3 py-1 rounded-full">
+                ${status}
+              </span>
+            </div>
+
+            <p class="font-bold text-xs text-gray-800 mb-2">${item.kategori_poin}</p>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs text-gray-700 leading-relaxed mb-4">
+              ${item.syarat_list.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-100">
+              <button onclick="openDetailModal('PANDUAN UJI SKU', 'Poin ${item.poin_ke} (${item.tingkatan} ${item.sub_tingkat})', 'Silakan unggah foto/video praktik atau surat keterangan penguji sebagai bukti penyelesaian Poin ${item.poin_ke}. Berkas akan otomatis tersimpan ke Google Drive Gudep.')"
+                class="py-2 rounded-full border border-gray-300 text-gray-700 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-gray-50">
+                <i class="fa-solid fa-eye text-sky-600"></i>
+                <span>Detail</span>
+              </button>
+
+              <label class="cursor-pointer py-2 rounded-full border border-sky-400 text-sky-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-sky-50">
+                <i class="fa-solid fa-upload"></i>
+                <span>Unggah Berkas</span>
+                <input type="file" class="hidden" onchange="uploadBuktiSKU(this, ${item.id})" />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderProfil(el) {
+    el.innerHTML = `
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center">
+        <div class="relative w-24 h-24 mx-auto mb-3">
+          <img src="${currentUser.foto_url}" class="w-24 h-24 rounded-full object-cover border-4 border-amber-500 shadow" />
+          <label class="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#5c3618] text-white flex items-center justify-center shadow border-2 border-white">
+            <i class="fa-solid fa-camera text-xs"></i>
+            <input type="file" accept="image/*" class="hidden" onchange="uploadFotoProfil(this)" />
+          </label>
+        </div>
+
+        <h3 class="font-extrabold text-base text-gray-800">${currentUser.nama}</h3>
+        <p class="text-xs text-gray-500">NTA: ${currentUser.nta}</p>
+
+        <div class="mt-4 text-left space-y-2.5 bg-gray-50 p-4 rounded-xl text-xs">
+          <div class="flex justify-between"><span class="text-gray-500">Golongan</span><span class="font-bold text-gray-800">${currentUser.tingkatan} (${currentUser.sub_tingkat})</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Sangga / Regu</span><span class="font-bold text-gray-800">${currentUser.sangga}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Pangkalan</span><span class="font-bold text-gray-800">${currentUser.pangkalan}</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 6. INTEGRASI UPLOAD GOOGLE DRIVE + SHEETS + SUPABASE
+  // =========================================================================
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = error => reject(error);
+    });
+  }
+
+  async function sendToGoogleDrive(file, jenis) {
+    const base64Data = await fileToBase64(file);
+    if (GAS_WEBAPP_URL.includes("GANTI_URL")) {
+      return URL.createObjectURL(file);
+    }
+
+    const res = await fetch(GAS_WEBAPP_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'uploadFile',
+        nta: currentUser.nta,
+        jenis: jenis,
+        fileName: `${currentUser.nta}_${Date.now()}_${file.name}`,
+        mimeType: file.type,
+        base64Data: base64Data
+      })
+    });
+    const json = await res.json();
+    if (json.status === 'success') return json.url;
+    throw new Error(json.message || 'Gagal upload ke Google Drive');
+  }
+
+  function previewMadingFile(input) {
+    if (input.files && input.files[0]) {
+      state.selectedMadingFile = input.files[0];
+      const prev = document.getElementById('mading-file-preview');
+      prev.innerText = `Lampiran siap: ${input.files[0].name}`;
+      prev.classList.remove('hidden');
+    }
+  }
+
+  async function postMading() {
+    const input = document.getElementById('mading-input');
+    const text = input.value.trim();
+    if (!text && !state.selectedMadingFile) {
+      return showToast('Tulis pesan atau pilih foto terlebih dahulu!');
+    }
+
+    const btn = document.getElementById('btn-bagikan');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Mengunggah...</span>`;
+
+    try {
+      let mediaUrl = '';
+      if (state.selectedMadingFile) {
+        mediaUrl = await sendToGoogleDrive(state.selectedMadingFile, 'Mading');
+      }
+
+      const newPost = {
+        id: Date.now(),
+        penulis: currentUser.nama,
+        role: currentUser.role,
+        konten: text,
+        media_url: mediaUrl,
+        created_at: 'Baru saja'
+      };
+
+      if (supabaseClient) {
+        await supabaseClient.from('mading').insert([{
+          penulis: newPost.penulis,
+          role: newPost.role,
+          konten: newPost.konten,
+          media_url: newPost.media_url
+        }]);
+      }
+
+      if (!GAS_WEBAPP_URL.includes("GANTI_URL")) {
+        fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'syncSheet',
+            penulis: newPost.penulis,
+            konten: newPost.konten,
+            media_url: newPost.media_url
+          })
+        });
+      }
+
+      state.mading.unshift(newPost);
+      state.selectedMadingFile = null;
+      showToast('Pengumuman berhasil dibagikan!');
+      renderBeranda(document.getElementById('main-content'));
+    } catch (err) {
+      showToast('Error: ' + err.message);
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>Bagikan</span>`;
+    }
+  }
+
+  async function uploadBuktiSKU(input, skuId) {
+    if (!input.files || !input.files[0]) return;
+    showToast('Mengunggah berkas ke Google Drive...');
+
+    try {
+      const driveUrl = await sendToGoogleDrive(input.files[0], `SKU_Poin_${skuId}`);
+      state.skuStatusMap[skuId] = 'Menunggu Verifikasi';
+
+      currentUser.sku_persen = Math.min(100, currentUser.sku_persen + 15);
+      updateHeaderUI();
+
+      if (supabaseClient) {
+        await supabaseClient.from('sku_progress').insert([{
+          nta: currentUser.nta,
+          sku_id: skuId,
+          status: 'Menunggu Verifikasi',
+          bukti_drive_url: driveUrl
+        }]);
+      }
+
+      showToast('Berkas berhasil disimpan di Drive!');
+      renderSKU(document.getElementById('main-content'));
+    } catch (e) {
+      showToast('Gagal mengunggah: ' + e.message);
+    }
+  }
+
+  async function uploadFotoProfil(input) {
+    if (!input.files || !input.files[0]) return;
+    showToast('Menyimpan foto profil ke Google Drive...');
+    try {
+      const url = await sendToGoogleDrive(input.files[0], 'Foto_Profil_KTA');
+      currentUser.foto_url = url;
+      if (supabaseClient) {
+        await supabaseClient.from('anggota').update({ foto_url: url }).eq('nta', currentUser.nta);
+      }
+      showToast('Foto KTA diperbarui!');
+      renderProfil(document.getElementById('main-content'));
+    } catch (e) {
+      showToast('Gagal upload foto: ' + e.message);
+    }
+  }
+
+  // =========================================================================
+  // 7. AUTENTIKASI & MODAL HELPER
+  // =========================================================================
+  async function handleLogin() {
+    const nta = document.getElementById('login-nta').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+
+    if (supabaseClient) {
+      const { data } = await supabaseClient.from('anggota').select('*').eq('nta', nta).eq('password', pass).single();
+      if (data) {
+        currentUser = data;
+        updateHeaderUI();
+        closeModal('modal-login');
+        navigate('beranda');
+        return showToast(`Selamat datang, ${data.nama}!`);
+      }
+    }
+
+    if (nta === '00.00.00.001') {
+      currentUser = { ...currentUser, nta, nama: 'administrator', role: 'admin' };
+    } else {
+      currentUser = { ...currentUser, nta: nta || '35.16.01.017', nama: 'Galileo', role: 'anggota' };
+    }
+    updateHeaderUI();
+    closeModal('modal-login');
+    navigate('beranda');
+    showToast(`Masuk sebagai ${currentUser.nama}`);
+  }
+
+  function openDetailModal(badge, title, body) {
+    document.getElementById('modal-badge').innerText = badge;
+    document.getElementById('modal-title').innerText = title;
+    document.getElementById('modal-body').innerText = body;
+    const modal = document.getElementById('modal-detail');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function openLoginModal() {
+    const modal = document.getElementById('modal-login');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3000);
+  }
+
+  initApp();
+</script>
+</body>
+</html>
